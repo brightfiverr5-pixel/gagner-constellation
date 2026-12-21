@@ -387,4 +387,4 @@ if(h.indexOf('chat/')==0){$('t').textContent='Discussion';chat(h.slice(5))}else 
 else if(S[h]){$('t').textContent=S[h];V.innerHTML='<div class=bx><b>En construction</b><p class=em>Ce service sera activé dès qu’il aura été testé.</p></div>'}
 else if(h=='outils'){$('t').textContent='Mes outils';V.innerHTML='<h2>Mes outils</h2>'+Object.keys(T).map(k=>`<a class=cd href="#${k}">${T[k][0]}<small>Ouvrir ›</small></a>`).join('')+Object.keys(S).map(k=>`<a class=cd href="#${k}">${S[k]}<small>Bientôt</small></a>`).join('')}else{$('t').textContent='FEDY GAGNÉ';home()}}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));addEventListener('hashchange',route);route();setInterval(chkAl,10000);chkAl();loadRates();
-<script src="installer.js"></script></body></html>
+</script><script src="installer.js"></script></body></html>
