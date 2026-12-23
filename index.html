@@ -397,7 +397,8 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
   a.target="_blank";a.rel="noopener";
   a.onclick=()=>{if(typeof SH!=="undefined"&&SH.chariow)a.href=SH.chariow};
   document.getElementById("v").before(a);
-  const maj=()=>{a.style.display=(location.hash===""||location.hash==="#")?"block":"none"};
+  const c=document.createElement("a");c.id="chzc";c.className="bt";c.href="activer.html";c.textContent="🔑 Entrer mon code";a.after(c);
+  const maj=()=>{a.style.display=(location.hash===""||location.hash==="#")?"block":"none";c.style.display=a.style.display};
   addEventListener("hashchange",maj);
   maj();
 })();
