@@ -10,12 +10,12 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const say=t=>{const e=$("m");if(e)e.textContent=t};
 fetch("index.html").then(r=>r.text()).then(t=>{const m=t.match(/MODS\s*=\s*(\[[^\]]*\])/);if(m){const a=(new Function("return "+m[1]))();if(Array.isArray(a)&&a.length&&typeof a[0]=="string")MODS=a}}).catch(()=>{}).then(show);
 function devId(){let d=localStorage.getItem("fg_devid");if(!d){d="fg-"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("fg_devid",d)}return d}
-function show(){$("box").innerHTML='<p>Module à activer :</p><select id="md">'+MODS.map(m=>"<option>"+esc(m)+"</option>").join("")+'</select><p>Code reçu par e-mail après ton paiement :</p><input id="cd" placeholder="Ton code d’abonnement" autocomplete="off"><button id="ok">Activer</button><p id="m"></p>';
- $("ok").onclick=async()=>{const k=$("cd").value.trim(),mod=$("md").value;if(!k)return say("Entre ton code.");say("Vérification…");
+function show(){$("box").innerHTML='<p>Un seul code débloque <b>tous les outils</b>.</p><p>Code reçu par e-mail après ton paiement :</p><input id="cd" placeholder="Ton code d’abonnement" autocomplete="off"><button id="ok">Activer</button><p id="m"></p>';
+ $("ok").onclick=async()=>{const k=$("cd").value.trim();if(!k)return say("Entre ton code.");say("Vérification…");
   try{const r=await fetch("https://api.chariow.com/v1/licenses/activate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({product_id:PRODUIT,license_key:k,device_identifier:devId()})});const j=await r.json().catch(()=>({}));
    if(r.status===404)return say("Code introuvable. Vérifie-le.");if(r.status===400)return say("Ce code est déjà utilisé, expiré ou annulé.");if(!r.ok||!j.data||!j.data.is_valid)return say("Code refusé. Réessaie dans une minute.");
    const fin=new Date(j.data.expires_at||"2099-12-31T00:00:00.000Z").getTime();let s={};try{s=JSON.parse(localStorage.getItem("fg_sub"))||{}}catch(e){}
-   s[mod]=Math.max(fin,s[mod]||0);localStorage.setItem("fg_sub",JSON.stringify(s));
-   $("box").innerHTML='<div class="m">✅ Abonnement activé : '+esc(mod)+', jusqu’au '+new Date(s[mod]).toLocaleDateString("fr-FR")+'.</div><a href="./">Retourner à l’application</a>'}
+   MODS.forEach(n=>s[n]=Math.max(fin,s[n]||0));localStorage.setItem("fg_sub",JSON.stringify(s));localStorage.setItem("fg_all",JSON.stringify(fin));
+   $("box").innerHTML='<div class="m">✅ Abonnement activé : tous les outils, jusqu’au '+new Date(fin).toLocaleDateString("fr-FR")+'.</div><a href="./">Retourner à l’application</a>'}
   catch(e){say("Connexion impossible. Vérifie internet et réessaie.")}}}
 </script></body></html>
