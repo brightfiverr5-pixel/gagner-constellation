@@ -3,13 +3,14 @@
 <a href="./">← Retour</a><h1>🎬 Créer mon film animé</h1>
 <p>1. Ma photo</p><input id="ph" type="file" accept="image/*">
 <p>2. Titre</p><input id="ti" value="Mon histoire">
-<p>3. Histoire (une phrase par ligne)</p><textarea id="tx" rows="6">Je vais à l'école avec mes amis.
+<p>3. Case 1 : les images (une scène par ligne)</p><textarea id="tx" rows="6">Je vais à l'école avec mes amis.
 Nous sommes assis sur le banc en classe.
 Après, nous jouons au ballon.
 La nuit, je rentre à la maison et je dors.</textarea>
-<button id="mk">4. Préparer les scènes</button><div id="ls"></div>
+<p>Case 2 : la voix et la discussion (ligne 1 = scène 1). Sépare les répliques avec /</p><textarea id="dl" rows="6">Moi: Aujourd'hui, je vais à l'école.
+Ami: Salut, comment tu vas ? / Moi: Salut, ça va bien. / Ami: Allons sur le banc.</textarea><label style="display:block;padding:10px 0"><input type="checkbox" id="vx" checked style="width:auto"> 🔊 Voix de synthèse</label><button id="mk">4. Préparer les scènes</button><div id="ls"></div>
 <canvas id="cv" width="720" height="1280"></canvas>
-<button id="see">▶️ Voir (voix de synthèse)</button><button id="rec">⏺️ Créer la vidéo à publier</button><p id="m"></p><div id="out"></div>
+<button id="see">▶️ Voir</button><button id="rec">⏺️ Créer la vidéo à publier</button><p id="m"></p><div id="out"></div>
 <script>
 window.onerror=m=>{document.getElementById('m').textContent='Erreur : '+m};window.onunhandledrejection=e=>window.onerror(e.reason&&e.reason.message||e.reason);
 const $=i=>document.getElementById(i),g=$('cv').getContext('2d');let photo=null,S=[],AC,run=0;
@@ -30,25 +31,33 @@ const sky=g.createLinearGradient(0,0,0,900);sky.addColorStop(0,night?'#0b1033':'
 if(inside){box(0,0,720,900,night?'#3b3560':'#f4e3c1');box(430,230,200,180,night?'#0b1033':'#9fd8ff',10);if(school){box(60,230,320,190,'#1f5c3a',10);g.font='40px Arial';g.fillStyle='#fff';g.textAlign='center';g.fillText('A B C  1 2 3',220,340)}box(0,900,720,380,'#a9713f')}
 else{dot(600,170,70,night?'#fff6c9':'#ffd23f');for(let i=0;i<3;i++){const x=(i*300+t*25)%900-90;if(night)dot(x,120+i*60,4,'#fff');else{dot(x,200+i*50,40,'#fff');dot(x+45,205+i*50,50,'#fff')}}box(0,830,720,450,'#5fae4a');box(0,1000,720,130,'#c9a26b');
 if(school)house(330,520,330,330,'#f2b134','ÉCOLE');else if(has(s,/maison|rentre|famille|chez/))house(340,560,300,290,'#e8735a');else if(has(s,/marche|boutique|achet|vend/))house(330,560,330,290,'#7b5cd6','MARCHÉ');else if(has(s,/travail|bureau/))house(350,420,290,430,'#5d7a99','BUREAU');else for(const x of[90,610]){box(x-18,660,36,190,'#6b3f1d');dot(x,640,100,'#2e7d32')}}
-const walk=has(s,/va|vais|march|entre|rentre|cour|part|arriv/),sit=has(s,/assis|banc|mange/),sleep=has(s,/dor/),friends=has(s,/ami|nous|famille|camarade|eleve|professeur|directeur/),y=inside?900:940,x=walk?90+p*150:200;
+const walk=has(s,/va|vais|march|entre|rentre|cour|part|arriv/),sit=has(s,/assis|banc|mange/),sleep=has(s,/dor/),friends=(SAY&&/^ami/i.test(SAY.qui))||has(s,/ami|nous|famille|camarade|eleve|professeur|directeur/),y=inside?900:940,x=walk?90+p*150:200;
 if(sit)box(70,900,580,36,'#7a4a21',10);
 if(sleep){box(90,930,540,150,'#c0392b',30);box(110,890,170,70,'#fff',30);g.save();g.translate(440,940);g.rotate(-1.35);person(0,0,.8,'#1976d2',0,0,0,1);g.restore();txt('z z z',700-Math.sin(t*2)*20,60,'#fff')}
 else{if(friends){person(x+180,y-10,.75,'#e53935',t+1,walk,sit);person(x+320,y,.7,'#8e24aa',t+2,walk,sit)}person(x,y,.95,'#1976d2',t,walk||has(s,/jou|dans|chant|combat/),sit,1)}
 if(has(s,/ballon|foot|jou/))dot(420+Math.sin(t*3)*170,1020-Math.abs(Math.sin(t*5))*240,38,'#fff');
 if(has(s,/tire|combat|bataille|explos/)&&Math.sin(t*14)>0){dot(560,760,90,'#ff9800');dot(560,760,45,'#ffeb3b');txt('BOUM !',560,80,'#fff')}
 if(has(s,/heureux|content|aime|joie|souri/))for(let i=0;i<5;i++)txt('❤',720-((t*120+i*130)%600),50,'#ff5277');
-g.restore();box(0,1100,720,180,'rgba(0,0,0,.45)');txt(s,1150,40,'#fff')}
+if(SAY&&!sleep){const ami=/^ami/i.test(SAY.qui),bx=ami?x+180:x,by=ami?y-290:y-360;g.fillStyle='#fff';g.beginPath();g.ellipse(bx,by,70,45,0,0,7);g.fill();g.beginPath();g.moveTo(bx-20,by+35);g.lineTo(bx,by+75);g.lineTo(bx+20,by+35);g.fill();for(let i=-1;i<2;i++)dot(bx+i*28,by+Math.sin(t*8+i)*7,9,'#061540')}
+g.restore();box(0,1060,720,220,'rgba(0,0,0,.55)');txt(SAY?(SAY.qui?SAY.qui+' : ':'')+SAY.txt:s,1120,38,'#fff')}
 function card(a,b){box(0,0,720,1280,'#061540');txt(a,560,64,'#ffd96a');txt(b,760,38,'#fff')}
-function prep(){const L=$('tx').value.split('\n').map(v=>v.trim()).filter(Boolean),old=S;S=L.map(s=>old.find(o=>o.s===s)||{s});$('ls').innerHTML='';S.forEach((o,i)=>{const b=document.createElement('button');b.textContent=(o.voix?'✅':'🎤')+' Ma voix, scène '+(i+1);let r;
-b.onclick=async()=>{if(r&&r.state==='recording'){r.stop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),c=[];r=new MediaRecorder(st);r.ondataavailable=e=>c.push(e.data);r.onstop=async()=>{st.getTracks().forEach(t=>t.stop());AC=AC||new AudioContext();o.voix=await AC.decodeAudioData(await new Blob(c).arrayBuffer());b.textContent='✅ Voix enregistrée, scène '+(i+1)};r.start();b.textContent='⏹️ Lis : « '+o.s+' » puis touche ici'}catch(e){$('m').textContent='Micro refusé.'}};$('ls').append(b)});if(S[0])scene(S[0].s,2,4);return S.length}
-const long=o=>o.voix?o.voix.duration+.8:Math.max(4,o.s.length*.1);
-function film(synth,dest,done){const id=++run,parts=[{d:3,f:()=>card($('ti').value,'Un film animé')},...S.map(o=>({o,d:long(o),f:t=>scene(o.s,t,long(o))})),{d:3,f:()=>card('Fin','Créé avec FEDY GAGNÉ')}];let i=-1,start=0,dur=0;
-const step=now=>{if(id!==run)return;if(i<0||(now-start)/1000>=dur){i++;if(i>=parts.length){done&&done();return}start=now;const q=parts[i];dur=q.d;if(q.o){if(synth&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(q.o.s);u.lang='fr-FR';u.rate=.85;speechSynthesis.speak(u);dur=Math.max(dur,q.o.s.length*.12)}else if(q.o.voix&&dest){const a=AC.createBufferSource();a.buffer=q.o.voix;a.connect(dest);a.connect(AC.destination);a.start()}}}
+function prep(){const L=$('tx').value.split('\n').map(v=>v.trim()).filter(Boolean),old=S;const D=$('dl').value.split('\n');S=L.map((s,i)=>{const dl=(D[i]||'').trim();return old.find(o=>o.s===s&&o.dl===dl)||{s,dl,reps:dl.split('/').map(v=>v.trim()).filter(Boolean).map(v=>{const m=v.match(/^([^:]{1,20}):\s*(.*)$/);return m?{qui:m[1].trim(),txt:m[2]}:{qui:'',txt:v}})}});$('ls').innerHTML='';S.forEach((o,i)=>{const b=document.createElement('button');b.textContent=(o.voix?'✅':'🎤')+' Ma voix, scène '+(i+1);let r;
+b.onclick=async()=>{if(r&&r.state==='recording'){r.stop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),c=[];r=new MediaRecorder(st);r.ondataavailable=e=>c.push(e.data);r.onstop=async()=>{st.getTracks().forEach(t=>t.stop());AC=AC||new AudioContext();o.voix=await AC.decodeAudioData(await new Blob(c).arrayBuffer());b.textContent='✅ Voix enregistrée, scène '+(i+1)};r.start();b.textContent='⏹️ Lis : « '+(o.reps.map(x=>x.txt).join(' ')||o.s)+' » puis touche ici'}catch(e){$('m').textContent='Micro refusé.'}};$('ls').append(b)});if(S[0])scene(S[0].s,2,4);return S.length}
+const son=o=>o.voix||($('vx').checked?o.tts:null);
+let MS;async function voixSynth(){AC=AC||new AudioContext();await AC.resume();if(!$('vx').checked)return true;$('m').textContent='Préparation de la voix…';
+try{if(!MS){const base='https://cdn.jsdelivr.net/npm/mespeak@2.0.2',m=(await import(base+'/+esm')).default,r=await fetch(base+'/voices/fr.json');if(!r.ok)throw 0;m.loadVoice(await r.json());MS=m}
+for(const o of S)if(!o.voix&&!o.tts){const R=o.reps.length?o.reps:[{qui:'',txt:o.s}],B=[];for(const x of R){const w=MS.speak(x.txt||'.',{rawdata:true,speed:135,pitch:/^moi/i.test(x.qui)?40:/^ami/i.test(x.qui)?75:55});B.push(await AC.decodeAudioData(new Uint8Array(w).slice().buffer))}
+const gap=.4,rate=B[0].sampleRate,out=AC.createBuffer(1,Math.ceil(B.reduce((n,v)=>n+v.duration+gap,0)*rate),rate);let t=0;o.seg=B.map((v,i)=>{out.getChannelData(0).set(v.getChannelData(0),Math.round(t*rate));const g={de:t,...R[i]};t+=v.duration+gap;return g});o.tts=out}$('m').textContent='Voix prête.';return true}
+catch(e){$('m').textContent='La voix de synthèse n’a pas pu se charger. Vérifie internet, ou utilise « Ma voix ».';return false}}
+const long=o=>son(o)?son(o).duration+.8:Math.max(4,o.s.length*.1,o.dl.length*.09);
+let SAY=null;function qui(o,t,d){if(!o.reps.length)return null;if(o.tts&&!o.voix&&$('vx').checked&&o.seg)return[...o.seg].reverse().find(x=>t>=x.de)||o.seg[0];const n=o.reps.reduce((a,x)=>a+x.txt.length+5,0);let c=0;for(const x of o.reps){c+=(x.txt.length+5)/n*(d-.8);if(t<c)return x}return o.reps.at(-1)}
+function film(synth,dest,done){const id=++run,parts=[{d:3,f:()=>card($('ti').value,'Un film animé')},...S.map(o=>({o,d:long(o),f:t=>{SAY=qui(o,t,long(o));scene(o.s,t,long(o));SAY=null}})),{d:3,f:()=>card('Fin','Créé avec FEDY GAGNÉ')}];let i=-1,start=0,dur=0;
+const step=now=>{if(id!==run)return;if(i<0||(now-start)/1000>=dur){i++;if(i>=parts.length){done&&done();return}start=now;const q=parts[i];dur=q.d;if(q.o){const v=son(q.o);if(v){const a=AC.createBufferSource();a.buffer=v;if(dest)a.connect(dest);a.connect(AC.destination);a.start()}else if(synth&&$('vx').checked&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(q.o.reps.map(x=>x.txt).join('. ')||q.o.s);u.lang='fr-FR';u.rate=.85;speechSynthesis.speak(u);dur=Math.max(dur,q.o.dl.length*.12,q.o.s.length*.12)}}}
 try{parts[i].f(Math.max(0,(now-start)/1000))}catch(e){$('m').textContent='Erreur dessin : '+e.message;return}if(dest)$('m').textContent='Fabrication : partie '+(i+1)+' sur '+parts.length+'. Garde l’écran ouvert.';requestAnimationFrame(step)};requestAnimationFrame(step)}
 $('ph').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{photo=im;if(S[0])scene(S[0].s,2,4)};im.src=URL.createObjectURL(f)};
 $('mk').onclick=prep;
-$('see').onclick=()=>{if(!prep())return;window.speechSynthesis&&speechSynthesis.cancel();film(true)};
-$('rec').onclick=async()=>{if(!prep())return;if(!window.MediaRecorder){$('m').textContent='Ouvre cette page dans Chrome.';return}window.speechSynthesis&&speechSynthesis.cancel();AC=AC||new AudioContext();await AC.resume();const dest=AC.createMediaStreamDestination(),vol=AC.createGain();vol.gain.value=.04;vol.connect(dest);
+$('see').onclick=async()=>{if(!prep())return;window.speechSynthesis&&speechSynthesis.cancel();await voixSynth();film(true)};
+$('rec').onclick=async()=>{if(!prep())return;if(!window.MediaRecorder){$('m').textContent='Ouvre cette page dans Chrome.';return}window.speechSynthesis&&speechSynthesis.cancel();if(!await voixSynth())return;const dest=AC.createMediaStreamDestination(),vol=AC.createGain();vol.gain.value=.04;vol.connect(dest);
 let n=0;const notes=[262,330,392,330,294,349,440,349],music=setInterval(()=>{const o=AC.createOscillator();o.frequency.value=notes[n++%8];o.connect(vol);o.start();o.stop(AC.currentTime+.35)},500);
 const stream=new MediaStream([...$('cv').captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]),type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),r=new MediaRecorder(stream,{mimeType:type}),c=[];
 r.ondataavailable=e=>c.push(e.data);r.onstop=()=>{clearInterval(music);const u=URL.createObjectURL(new Blob(c,{type}));$('out').innerHTML=`<video controls src="${u}" style="width:100%"></video><a class="b" download="mon-film.${type.slice(6)}" href="${u}">⬇️ Télécharger la vidéo</a>`;$('m').textContent='Vidéo prête.'};
