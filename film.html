@@ -11,6 +11,7 @@ La nuit, je rentre à la maison et je dors.</textarea>
 <canvas id="cv" width="720" height="1280"></canvas>
 <button id="see">▶️ Voir (voix de synthèse)</button><button id="rec">⏺️ Créer la vidéo à publier</button><p id="m"></p><div id="out"></div>
 <script>
+window.onerror=m=>{document.getElementById('m').textContent='Erreur : '+m};window.onunhandledrejection=e=>window.onerror(e.reason&&e.reason.message||e.reason);
 const $=i=>document.getElementById(i),g=$('cv').getContext('2d');let photo=null,S=[],AC,run=0;
 const has=(s,r)=>r.test(s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase());
 function box(x,y,w,h,c,r=0){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
@@ -42,8 +43,8 @@ function prep(){const L=$('tx').value.split('\n').map(v=>v.trim()).filter(Boolea
 b.onclick=async()=>{if(r&&r.state==='recording'){r.stop();return}try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),c=[];r=new MediaRecorder(st);r.ondataavailable=e=>c.push(e.data);r.onstop=async()=>{st.getTracks().forEach(t=>t.stop());AC=AC||new AudioContext();o.voix=await AC.decodeAudioData(await new Blob(c).arrayBuffer());b.textContent='✅ Voix enregistrée, scène '+(i+1)};r.start();b.textContent='⏹️ Lis : « '+o.s+' » puis touche ici'}catch(e){$('m').textContent='Micro refusé.'}};$('ls').append(b)});if(S[0])scene(S[0].s,2,4);return S.length}
 const long=o=>o.voix?o.voix.duration+.8:Math.max(4,o.s.length*.1);
 function film(synth,dest,done){const id=++run,parts=[{d:3,f:()=>card($('ti').value,'Un film animé')},...S.map(o=>({o,d:long(o),f:t=>scene(o.s,t,long(o))})),{d:3,f:()=>card('Fin','Créé avec FEDY GAGNÉ')}];let i=-1,start=0,dur=0;
-const step=now=>{if(id!==run)return;if(i<0||(now-start)/1000>=dur){i++;if(i>=parts.length)return done&&done();start=now;const q=parts[i];dur=q.d;if(q.o){if(synth&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(q.o.s);u.lang='fr-FR';u.rate=.85;speechSynthesis.speak(u);dur=Math.max(dur,q.o.s.length*.12)}else if(q.o.voix&&dest){const a=AC.createBufferSource();a.buffer=q.o.voix;a.connect(dest);a.connect(AC.destination);a.start()}}}
-parts[i].f(Math.max(0,(now-start)/1000));requestAnimationFrame(step)};requestAnimationFrame(step)}
+const step=now=>{if(id!==run)return;if(i<0||(now-start)/1000>=dur){i++;if(i>=parts.length){done&&done();return}start=now;const q=parts[i];dur=q.d;if(q.o){if(synth&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(q.o.s);u.lang='fr-FR';u.rate=.85;speechSynthesis.speak(u);dur=Math.max(dur,q.o.s.length*.12)}else if(q.o.voix&&dest){const a=AC.createBufferSource();a.buffer=q.o.voix;a.connect(dest);a.connect(AC.destination);a.start()}}}
+try{parts[i].f(Math.max(0,(now-start)/1000))}catch(e){$('m').textContent='Erreur dessin : '+e.message;return}if(dest)$('m').textContent='Fabrication : partie '+(i+1)+' sur '+parts.length+'. Garde l’écran ouvert.';requestAnimationFrame(step)};requestAnimationFrame(step)}
 $('ph').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{photo=im;if(S[0])scene(S[0].s,2,4)};im.src=URL.createObjectURL(f)};
 $('mk').onclick=prep;
 $('see').onclick=()=>{if(!prep())return;window.speechSynthesis&&speechSynthesis.cancel();film(true)};
