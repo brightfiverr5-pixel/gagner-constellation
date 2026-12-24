@@ -375,7 +375,7 @@ FD.doc('codes/'+c).set({module:m,months:n,used:false,t:Date.now()}).then(()=>{$(
 function chat(id){if(!FA)return;if(!FU)return needAcct('Discussion');
 FD.doc('requests/'+id).get().then(d=>{const r=d.exists?d.data():null;
 if(!r||r.status!='accepted'||(r.clientUid!=FU.uid&&r.workerUid!=FU.uid))return V.innerHTML='<div class=bx><small>Cette discussion n’est pas disponible.</small></div>';
-if(SH.paymentsOn&&!r.paid&&!r.subOpen){if(r.clientUid==FU.uid&&gcAll()>Date.now())return FD.doc('requests/'+id).update({subOpen:true}).then(()=>chat(id)).catch(()=>alert('Ouverture refusée par les règles Firebase.'));else return V.innerHTML='<div class=bx><b>Discussion à débloquer</b><br><small>Le client règle '+E(px())+' pour ouvrir la discussion. Elle s’ouvre dès que le paiement est vérifié.</small></div>';}
+if(SH.paymentsOn&&!r.paid&&!r.subOpen&&!L('open_'+id,0))return V.innerHTML=lock650(id,r.clientUid==FU.uid);
 const me=FU.uid,who=r.clientUid==me?r.workerName:r.clientName;
 V.innerHTML=`<h2>${E(who||'Discussion')} · ${E(r.job||'')}</h2><div id=cm style="height:55vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px"></div><div class=f style="flex-direction:row;margin-top:8px"><input id=ct placeholder="Écrire un message" onkeydown="if(event.key=='Enter')sendM('${id}')"><button style="width:auto;margin:0" onclick="sendM('${id}')">Envoyer</button></div>`;
 CU=FD.collection('requests/'+id+'/messages').orderBy('t').onSnapshot(q=>{const b=$('cm');if(!b)return;b.innerHTML=q.docs.map(x=>{const m=x.data(),mi=m.from==me;return `<div style="align-self:${mi?'flex-end':'flex-start'};max-width:80%;padding:8px 12px;border-radius:12px;background:${mi?'#f5b82e':'#0b2a7a'};color:${mi?'#111':'#fff'}">${E(m.text)}</div>`}).join('')||'<small class=em>Dites bonjour.</small>';b.scrollTop=b.scrollHeight},()=>{})}).catch(()=>alert('Erreur de connexion.'))}
@@ -408,5 +408,16 @@ function gcAll(){const s=L('sub',{}),old=Object.values(s).filter(t=>t>Date.UTC(2
 function gcSpread(f){if(f<=Date.now())return;const s=L('sub',{});MODS.forEach(n=>s[n]=Math.max(f,s[n]||0));W('sub',s);W('all',f)}
 gcSpread(gcAll());
 if(FA)FA.onAuthStateChanged(u=>{if(!u)return;const ref=FD.doc('users/'+u.uid);ref.get().then(d=>{const a=(d.exists&&d.data().gcFin)||0,f=Math.max(a,gcAll());gcSpread(f);if(f>a)return ref.set({gcFin:f},{merge:true})}).catch(()=>{})});
+</script>
+<script>
+/* DISCUSSION 650 */
+function lock650(id,client){const l=String(SH.chd||'');if(!client)return '<div class=bx><b>Discussion à débloquer</b><br><small>Le client doit payer pour ouvrir la discussion.</small></div>';
+return '<div class=bx><b>Discussion à débloquer : '+E(px())+'</b></div>'+(l.indexOf('https://')==0?'<a class=bt target=_blank href="'+E(l)+'">💳 Payer avec Chariow</a><div class=f><input id=k650 placeholder="Code reçu par e-mail"><button onclick="pay650(\''+id+'\')">Ouvrir la discussion</button></div>':'<div class=bx><small>Paiement bientôt disponible.</small></div>')}
+async function pay650(id){const k=val('k650'),p=String(SH.chd||'').match(/prd_[a-z0-9]+/i);if(!k||!p)return alert('Entre le code reçu par e-mail.');
+try{const r=await fetch('https://api.chariow.com/v1/licenses/activate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({product_id:p[0],license_key:k,device_identifier:'chat-'+id})}),j=await r.json().catch(()=>({}));
+if(!r.ok||!j.data||!j.data.is_valid)return alert('Code refusé ou déjà utilisé.')}catch(e){return alert('Connexion impossible.')}
+W('open_'+id,1);try{await FD.doc('requests/'+id).update({subOpen:true})}catch(e){alert('Paiement accepté, mais l’autre personne reste bloquée. Envoie une capture des règles Firebase.')}chat(id)}
+/* CASE 650 */
+new MutationObserver(()=>{const c=document.getElementById('cw');if(!c||document.getElementById('cwd'))return;const d=document.createElement('div');d.innerHTML='<h2>Lien Chariow discussion (650)</h2><input id=cwd value="'+E(SH.chd||'')+'"><button onclick="crPut({chd:val(\'cwd\')})">Enregistrer ce lien</button>';c.parentNode.insertBefore(d,c.previousElementSibling)}).observe(document.body,{childList:true,subtree:true});
 </script>
 </body></html>
