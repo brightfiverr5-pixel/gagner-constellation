@@ -24,13 +24,13 @@ if(sit){line(-20,0,-75,10,'#222');line(-75,10,-75,90,'#222');line(20,0,75,10,'#2
 box(-55,-145,110,150,col,34);line(-50,-115,-95,-40+w*35,col);line(50,-115,95,-40-w*35,col);
 if(head&&photo){g.save();g.beginPath();g.arc(0,-220,82,0,7);g.clip();const m=Math.min(photo.width,photo.height);g.drawImage(photo,(photo.width-m)/2,(photo.height-m)/2,m,m,-82,-302,164,164);g.restore()}
 else{dot(0,-215,66,'#8d5524');g.fillStyle='#1b0f08';g.beginPath();g.arc(0,-230,66,Math.PI,0);g.fill();dot(-22,-215,8,'#fff');dot(22,-215,8,'#fff');g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.arc(0,-195,24,.3,2.8);g.stroke()}g.restore()}
-function scene(s,t,d){const night=has(s,/nuit|soir|dor/),p=Math.min(t/d,1),school=has(s,/ecole|classe|cours/),inside=has(s,/classe|assis|banc|chambre|dor|mange/);
+function scene(s,t,d){const night=has(s,/nuit|soir|dor/),p=Math.min(t/d,1),school=has(s,/ecole|classe|cours|eleve|professeur|directeur/),inside=has(s,/classe|assis|banc|chambre|dor|mange/);
 g.save();const z=1+p*.07;g.translate(360,640);g.scale(z,z);g.translate(-360,-640);
 const sky=g.createLinearGradient(0,0,0,900);sky.addColorStop(0,night?'#0b1033':'#4fb3ff');sky.addColorStop(1,night?'#3a2f6b':'#d9f2ff');box(0,0,720,1280,sky);
 if(inside){box(0,0,720,900,night?'#3b3560':'#f4e3c1');box(430,230,200,180,night?'#0b1033':'#9fd8ff',10);if(school){box(60,230,320,190,'#1f5c3a',10);g.font='40px Arial';g.fillStyle='#fff';g.textAlign='center';g.fillText('A B C  1 2 3',220,340)}box(0,900,720,380,'#a9713f')}
 else{dot(600,170,70,night?'#fff6c9':'#ffd23f');for(let i=0;i<3;i++){const x=(i*300+t*25)%900-90;if(night)dot(x,120+i*60,4,'#fff');else{dot(x,200+i*50,40,'#fff');dot(x+45,205+i*50,50,'#fff')}}box(0,830,720,450,'#5fae4a');box(0,1000,720,130,'#c9a26b');
 if(school)house(330,520,330,330,'#f2b134','ÉCOLE');else if(has(s,/maison|rentre|famille|chez/))house(340,560,300,290,'#e8735a');else if(has(s,/marche|boutique|achet|vend/))house(330,560,330,290,'#7b5cd6','MARCHÉ');else if(has(s,/travail|bureau/))house(350,420,290,430,'#5d7a99','BUREAU');else for(const x of[90,610]){box(x-18,660,36,190,'#6b3f1d');dot(x,640,100,'#2e7d32')}}
-const walk=has(s,/va|vais|march|entre|rentre|cour|part|arriv/),sit=has(s,/assis|banc|mange/),sleep=has(s,/dor/),friends=has(s,/ami|nous|famille|camarade/),y=inside?900:940,x=walk?90+p*150:200;
+const walk=has(s,/va|vais|march|entre|rentre|cour|part|arriv/),sit=has(s,/assis|banc|mange/),sleep=has(s,/dor/),friends=has(s,/ami|nous|famille|camarade|eleve|professeur|directeur/),y=inside?900:940,x=walk?90+p*150:200;
 if(sit)box(70,900,580,36,'#7a4a21',10);
 if(sleep){box(90,930,540,150,'#c0392b',30);box(110,890,170,70,'#fff',30);g.save();g.translate(440,940);g.rotate(-1.35);person(0,0,.8,'#1976d2',0,0,0,1);g.restore();txt('z z z',700-Math.sin(t*2)*20,60,'#fff')}
 else{if(friends){person(x+180,y-10,.75,'#e53935',t+1,walk,sit);person(x+320,y,.7,'#8e24aa',t+2,walk,sit)}person(x,y,.95,'#1976d2',t,walk||has(s,/jou|dans|chant|combat/),sit,1)}
